@@ -46,7 +46,7 @@ IDram::IDram(QObject *parent) : QObject{parent}
             QJsonObject t = mServer["token"].toObject();
 
             if(t.isEmpty()) {
-                requestToken({});
+                requestToken({}, {});
             }
         }
     } else {
@@ -66,13 +66,13 @@ void IDram::requestRegister()
     mHttp->createHttpQueryLambda("https", "cashback.idram.am", urlStr, QJsonObject{}, [this](const QJsonObject jo) {
         mServer["server"] = jo;
         writeData();
-        requestToken({});
+        requestToken({}, {});
     }, [this](const QJsonObject jo) {
         log(QString::fromUtf8(QJsonDocument(jo).toJson(QJsonDocument::Indented)));
     });
 }
 
-void IDram::requestToken(std::function<void ()> callback)
+void IDram::requestToken(std::function<void ()> callback, std::function<void (const QString&)> errCallback)
 {
     QJsonObject server = mServer["server"].toObject();
     QJsonObject params;
@@ -86,12 +86,14 @@ void IDram::requestToken(std::function<void ()> callback)
         mServer["token"] = jo;
         writeData();
         callback();
-    }, [this](const QJsonObject jo) {
-        log(QString::fromUtf8(QJsonDocument(jo).toJson(QJsonDocument::Indented)));
+    }, [this, errCallback](const QJsonObject jo) {
+        QString err = QString::fromUtf8(QJsonDocument(jo).toJson(QJsonDocument::Indented));
+        log(err);
+        errCallback(err);
     });
 }
 
-void IDram::requestQr(double amount, std::function<void (const QString &idramOrder, const QString &qrContent)> callback)
+void IDram::requestQr(double amount, std::function<void (const QString &idramOrder, const QString &qrContent)> callback, std::function<void (const QString&)> errCallback)
 {
     QJsonObject token = mServer["token"].toObject();
     QJsonObject params;
@@ -104,8 +106,10 @@ void IDram::requestQr(double amount, std::function<void (const QString &idramOrd
         mServer["lastQr"] = jo;
         writeData();
         callback(jo["value"].toObject()["orderId"].toString(), jo["value"].toObject()["qrContent"].toString());
-    }, [this](const QJsonObject jo) {
-        log(QString::fromUtf8(QJsonDocument(jo).toJson(QJsonDocument::Indented)));
+    }, [this, errCallback](const QJsonObject jo) {
+        QString err = QString::fromUtf8(QJsonDocument(jo).toJson(QJsonDocument::Indented));
+        log(err);
+        errCallback(err);
     });
 }
 

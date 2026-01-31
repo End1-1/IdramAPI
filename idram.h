@@ -16,9 +16,9 @@ public:
 
     void requestRegister();
 
-    void requestToken(std::function<void ()> callback);
+    void requestToken(std::function<void ()> callback, std::function<void (const QString&)> errCallback);
 
-    void requestQr(double amount, std::function<void (const QString &idramOrder, const QString &qrContent)> callback);
+    void requestQr(double amount, std::function<void (const QString &idramOrder, const QString &qrContent)> callback, std::function<void (const QString&)> errCallback);
 
     void requestCheckPayment(const QString &orderId, std::function<void (const QJsonObject jo)> callback);
 
